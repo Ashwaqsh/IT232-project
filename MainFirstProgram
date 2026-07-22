@@ -1,0 +1,307 @@
+import java.util.ArrayList;
+import java.util.Scanner; 
+
+public class StudentsRecords{ 
+ Scanner input = new Scanner(System.in); 
+ 
+ static ArrayList<Student> studentList = new ArrayList<>();
+ static ArrayList<Courses> CourseList = new ArrayList<>();
+ static ArrayList<Grades> GradeList = new ArrayList<>();
+ public static void main(String[] args) { 
+ Scanner input = new Scanner(System.in); 
+ int TaskNum; 
+ do{ 
+ System.out.println("____________________\n"
+ +"Choose from below: \n"
+ +"____________________\n"
+ +"\n 1)Add a new student"
+ +"\n 2)Add Course"
+ +"\n 3)Assign grade to a student"
+ +"\n 4)View all StudentsRecords"
+ +"\n 5)Search by course name or courseCode"
+ +"\n 6)Calculate average grade"
+ +"\n 7)Display Pass/Fail"
+ +"\n 8)Exit");
+ TaskNum = input.nextInt(); 
+ if (TaskNum <1 || TaskNum >8){ 
+ System.out.println("\nPlease enter a valid number between 1 to 8 \n");
+ }
+ else{
+ switch (TaskNum) {
+ case 1:
+ System.out.println("\n ** Add a New Student ** ");
+ input.nextLine();
+ addStudent(input);
+ break;
+ case 2:
+ System.out.println("\n ** Add Course ** ");
+input.nextLine();
+ addCourse(input);
+ break;
+ case 3:
+ System.out.println("\n ** Assign Grade ** ");
+ input.nextLine();
+ AssignGrade(input);
+ break;
+ case 4:
+ System.out.println("\n ** View all StudentsRecords ** ");
+ viewAllStudents();
+ break;
+ case 5:
+ System.out.println("\n ** Searching ** ");
+ Search();
+ break;
+ case 6:
+ System.out.println("\n ** Calculating and displaying student Average grade **
+");
+ input.nextLine();
+ CalculatingAve(input); 
+ break;
+ case 7:
+ System.out.println("\n ** Display Pass/Fail ** " );
+ displayPassFail();
+ break;
+ case 8:
+ System.out.println("\n ** Exit ** \n");
+ System.out.println("Thank you for using our Student Records system. Hope to see
+you soon");
+ break;
+ }
+ }
+ }while (TaskNum != 8);
+ } 
+
+ public static void addStudent(Scanner input){
+ System.out.println("Enter student name");
+ String NewStudentN = input.nextLine();
+ System.out.println("Enter student ID");
+ String NewStudentID = input.nextLine();
+ Student newStudent = new Student(NewStudentN, NewStudentID);
+ 
+ studentList.add(newStudent);
+ System.out.println("\nSuccessful!! New student has been added.\n");
+ }
+ public static void addCourse(Scanner input){
+ System.out.println("Enter Course name");
+ String NewCourseN = input.nextLine();
+ System.out.println("Enter Course Code");
+ String NewCourseCode = input.nextLine();
+ Courses newCourse = new Courses(NewCourseN, NewCourseCode);
+ CourseList.add(newCourse);
+ System.out.println("\nSuccessful!! New Course has been added.\n");
+ }
+ 
+ public static void viewAllStudents(){
+ if(studentList.isEmpty()){
+ System.out.println("\n No students found\n");
+ return;
+ }
+ for(Student s :studentList){
+ System.out.println("\n-------------");
+ System.out.println("Student Name:" + s.Sname);
+ System.out.println("Student ID:" + s.sID);
+
+ boolean hasGrades = false; 
+ for(Grades g : GradeList){
+ if(g.studentId.equals(s.sID)){
+ //find course name using courseCode
+ String courseName ="";
+ for(Courses c : CourseList){
+ if(c.courseCode.equals(g.courseCode)){
+ courseName = c.courseName;
+ break;
+ }
+ }
+ System.out.println("Course: "+courseName +"|Score: "+ g.score);
+ hasGrades = true;
+ }
+ }
+ }
+ }
+ public static void CalculatingAve(Scanner input) {
+ System.out.println("Enter Student ID" );
+ String EnteredID = input.nextLine(); 
+
+ String StudentName = "";
+ double total =0;
+ double ScoreAverage =0;
+ int counter = 0;
+ Boolean HasGrades = false;
+ Boolean StudentFound = false;
+ for (Student s : studentList) 
+ {
+ if(s.sID.equals(EnteredID))
+ {
+ StudentName = s.Sname;
+ StudentFound = true;
+ break;
+ }
+ }
+ if (!StudentFound) {System.out.println("\nStudent ID: " + EnteredID + " is Not found");
+ return; }
+ for (Grades g : GradeList) {
+ if(g.studentId.equals(EnteredID)){
+ total = total + g.score;
+ counter++;
+ HasGrades = true;
+ }
+ }
+ if (HasGrades){
+ ScoreAverage = total / counter;
+ System.out.println("\nStudent ID: " + EnteredID
+ +"\nStudent Name: " + StudentName
+ +"\nTotal Courses: " + counter
+ +"\nAverage Grades: " + ScoreAverage);
+ }
+ }// the END of CalculatingAve Method
+ public static void displayPassFail(){
+
+ if(studentList.isEmpty()){
+ System.out.println("\n No stuentsd found!\n");
+ return;
+ }
+ for(Student s : studentList){
+ double total = 0;
+ int count=0;
+ for(Grades g : GradeList){
+ if(g.studentId.equals(s.sID)){
+ total += g.score;
+ count++;
+ }
+ }
+ System.out.println("\n---------");
+ System.out.println("Student name:" +s.Sname);
+ System.out.println("Student ID:" +s.sID);
+ if(count ==0){
+ System.out.println("No grades available");
+ }
+ else{
+ double avg = total/count;
+ System.out.println("Average Score: "+ avg);
+ //pass/fail condition
+ if(avg>=60){
+ System.out.println("PASS");
+ } else {
+ System.out.println("FAIL");
+ }
+ }
+ }
+ System.out.println("\n---------\n");
+ }
+
+ public static void AssignGrade(Scanner input){
+ 
+ System.out.println("Enter Student ID");
+ String EnteredStudentID = input.nextLine();
+
+ Student FoundStudent = null;
+ for (Student s : studentList){
+ if (s.sID.equals(EnteredStudentID)){
+ FoundStudent = s; 
+ break;
+ }
+ }
+ if (FoundStudent == null){
+ System.out.println("Student not found!");
+ return;
+ }
+ System.out.println("Enter Course ID");
+ String EnteredCourseID = input.nextLine();
+ boolean FoundCourse = false;
+ for (Courses c : CourseList){
+ if(c.courseCode.equals(EnteredCourseID)){
+ System.out.println("Enter Course Score");
+ double score = input.nextDouble();
+ input.nextLine();
+ Grades NewGrade = new Grades(EnteredStudentID, EnteredCourseID, score);
+ GradeList.add(NewGrade);
+ System.out.println("\nSuccessful!! New Score has been added to\n Student :" +
+FoundStudent.Sname + "\nCourse :" + c.courseName + "\n");
+ FoundCourse = true;
+ break;
+ }
+ }
+ if(!FoundCourse){
+ System.out.println("Course not found!");
+ return;
+ }
+ }
+
+ public static void Search() {
+ Scanner input = new Scanner(System.in);
+ int SearchNum;
+ do{
+ System.out.println("Choose the searching method: \n"
+ + "1)Search by Course Name. \n"
+ + "2)Search by Course Code.\n"
+ + "3)Exit searching and return the main menu. \n");
+ SearchNum = input.nextInt();
+ if (SearchNum ==1 ){
+ System.out.println("\n Searching by Course Name \n");
+ System.out.println("Enter Course Name");
+ input.nextLine();
+ String EnteredName = input.nextLine();
+ boolean found = false;
+ for (Courses c : CourseList){
+ if(c.courseName.equals(EnteredName)){
+ System.out.println("\nCourse details: \n"
+ + "Course Name: " + c.courseName
+ + "\nCourse ID: " + c.courseCode + "\n");
+ found = true;
+ }
+ }if (!found) System.out.println("\nCourse Name not found!\n");
+ }
+ else if (SearchNum ==2)
+ {
+ System.out.println("\n Searching by Course Code \n");
+ System.out.println("Enter Course Code");
+ input.nextLine();
+ String EnteredCode = input.nextLine();
+ boolean found = false;
+ for (Courses c : CourseList){
+ if(c.courseCode.equals(EnteredCode)){
+ System.out.println("\nCourse details: \n"
+ + "Course Name: " + c.courseName
+ + "\nCourse ID: " + c.courseCode + "\n");
+ found = true;
+ }
+ }if (!found) System.out.println("\nCourse Code not found!\n");
+ }
+ else if (SearchNum == 3){
+ System.out.println("\n Exiting Searching mode\n");
+ }
+ else{
+ System.out.println("\nPlease enter a number from 1 to 3 \n");
+ }
+ }while (SearchNum !=3);
+ }
+
+} 
+
+class Student {
+ String Sname, sID;
+ public Student(String Sname, String sID){
+ this.Sname = Sname;
+ this.sID = sID;
+ }
+}
+class Courses {
+ String courseName, courseCode;
+ public Courses(String courseName, String courseCode){
+ this.courseName = courseName;
+ this.courseCode = courseCode;
+ }
+}
+class Grades {
+
+ String studentId, courseCode;
+ double score;
+ public Grades(String studentId, String courseCode, double score) {
+ this.studentId = studentId;
+ this.courseCode = courseCode;
+ this.score = score;
+ }
+}
+
+
+ 
